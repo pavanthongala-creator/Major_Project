@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+
+{% block title %}Dataset Upload & Model Training - JobGuard Pro{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-1">
+                        <i class="fas fa-upload"></i> Dataset Upload & Model Training
+                    </h1>
+                    <p class="text-muted">Upload new datasets and retrain fraud detection models</p>
+                </div>
+                <div>
+                    <a href="{% url 'ml_models:dashboard' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left"></i> Back to ML Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Section -->
+    {% if user_can_upload %}
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-cloud-upload-alt"></i> Upload New Dataset
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="uploadForm">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="dataset_file">Select Dataset File:</label>
+                            <input type="file" class="form-control-file" id="dataset_file" name="dataset_file" 
+                                   accept=".csv,.xlsx,.xls" required>
+                            <small class="form-text text-muted">
+                                Supported formats: CSV, Excel (.xlsx, .xls). 
+                                Required columns: title, company_name, description, label
+                            </small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="retrain_models" name="retrain_models" checked>
+                                <label class="form-check-label" for="retrain_models">
+                                    Automatically retrain models after upload
+                                </label>
+                            </div>
+                            <small class="form-text text-muted">
+                                If checked, all ML models will be retrained with the new data immediately after upload.
+                            </small>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload"></i> Upload Dataset
+                        </button>
+                        
+                        <div id="uploadProgress" class="mt-3" style="display: none;">
+                            <div class="progress">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     role="progressbar" style="width: 0%"></div>
+                            </div>
+                            <small class="text-muted">Uploading and processing...</small>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Upload Guidelines -->
+        <div class="col-lg-4">
+            <div class="card border-left-info shadow">
+                <div class="card-body">
+                    <h6 class="card-title text-info">
+                        <i class="fas fa-info-circle"></i> Dataset Guidelines
+                    </h6>
+                    
+                    <h6 class="mt-3">Required Columns:</h6>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success"></i> <strong>title</strong> - Job title</li>
+                        <li><i class="fas fa-check text-success"></i> <strong>company_name</strong> - Company name</li>
+                        <li><i class="fas fa-check text-success"></i> <strong>description</strong> - Job description</li>
+                        <li><i class="fas fa-check text-success"></i> <strong>label</strong> - legitimate/fraudulent/suspicious</li>
+                    </ul>
+                    
+                    <h6 class="mt-3">Optional Columns:</h6>
+                    <ul class="list-unstyled small">
+                        <li><i class="fas fa-circle text-muted"></i> location</li>
+                        <li><i class="fas fa-circle text-muted"></i> salary_min, salary_max</li>
+                        <li><i class="fas fa-circle text-muted"></i> employment_type</li>
+                        <li><i class="fas fa-circle text-muted"></i> experience_level</li>
+                        <li><i class="fas fa-circle text-muted"></i> benefits, requirements</li>
+                        <li><i class="fas fa-circle text-muted"></i> contact_email</li>
+                        <li><i class="fas fa-circle text-muted"></i> application_url</li>
+                    </ul>
+                    
+                    <div class="alert alert-warning mt-3">
+                        <small>
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Minimum 50 rows required. For best results, include at least 100+ diverse examples.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-warning">
+                <i class="fas fa-lock"></i> You do not have permission to upload datasets. 
+                Only administrators and HR professionals can upload training data.
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Manual Retrain Section -->
+    {% if user.role == 'administrator' %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-warning">
+                        <i class="fas fa-cogs"></i> Manual Model Retraining
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p>Retrain all fraud detection models using the latest available dataset.</p>
+                    <form method="post" action="{% url 'ml_models:retrain_models' %}" 
+                          onsubmit="return confirm('Are you sure you want to retrain all models? This process may take several minutes.')">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-sync-alt"></i> Retrain All Models
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Dataset Information -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-database"></i> Available Datasets
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if dataset_info.success and dataset_info.datasets %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Filename</th>
+                                        <th>Rows</th>
+                                        <th>Columns</th>
+                                        <th>Size (MB)</th>
+                                        <th>Created Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for dataset in dataset_info.datasets %}
+                                    <tr>
+                                        <td>
+                                            <i class="fas fa-file-csv text-success"></i>
+                                            {{ dataset.filename }}
+                                        </td>
+                                        <td>{{ dataset.rows|floatformat:0 }}</td>
+                                        <td>{{ dataset.columns }}</td>
+                                        <td>{{ dataset.size_mb }}</td>
+                                        <td>{{ dataset.created_date }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <p class="text-muted">
+                                <i class="fas fa-info-circle"></i>
+                                Total datasets: {{ dataset_info.total_datasets }}
+                            </p>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-database fa-3x text-muted mb-3"></i>
+                            <h5>No Datasets Available</h5>
+                            <p class="text-muted">Upload your first dataset to get started with training.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Performance Link -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="text-center">
+                <a href="{% url 'ml_models:model_performance' %}" class="btn btn-outline-info">
+                    <i class="fas fa-chart-line"></i> View Model Performance
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('uploadForm').addEventListener('submit', function(e) {
+    const progressDiv = document.getElementById('uploadProgress');
+    const progressBar = progressDiv.querySelector('.progress-bar');
+    
+    progressDiv.style.display = 'block';
+    
+    // Simulate progress (since we can't track actual upload progress easily)
+    let progress = 0;
+    const interval = setInterval(() => {
+        progress += 10;
+        progressBar.style.width = progress + '%';
+        
+        if (progress >= 90) {
+            clearInterval(interval);
+            progressBar.textContent = 'Processing...';
+        }
+    }, 200);
+});
+
+// File validation
+document.getElementById('dataset_file').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const allowedTypes = ['text/csv', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+        
+        if (!allowedTypes.includes(file.type)) {
+            alert('Please select a CSV or Excel file.');
+            e.target.value = '';
+            return;
+        }
+        
+        if (file.size > 50 * 1024 * 1024) { // 50MB limit
+            alert('File size too large. Please select a file smaller than 50MB.');
+            e.target.value = '';
+            return;
+        }
+    }
+});
+</script>
+{% endblock %}

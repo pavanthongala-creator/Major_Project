@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+
+{% block title %}Real-Time Jobs - JobGuard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Header Section -->
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2><i class="fas fa-broadcast-tower text-primary me-2"></i>Real-Time Job Feed</h2>
+                    <p class="text-muted">Live job postings with AI fraud detection analysis</p>
+                </div>
+                <div class="text-end">
+                    <small class="text-muted">Last Updated: {{ last_updated }}</small><br>
+                    <button onclick="location.reload()" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-sync-alt me-1"></i>Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="col-12 mb-4">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4>{{ total_jobs }}</h4>
+                                    <p class="mb-0">Total Jobs</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-briefcase fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4>{{ legitimate_count }}</h4>
+                                    <p class="mb-0">Legitimate</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-check-circle fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-danger text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4>{{ fraudulent_count }}</h4>
+                                    <p class="mb-0">Fraudulent</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-exclamation-triangle fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4>{{ available_sources|length }}</h4>
+                                    <p class="mb-0">Sources</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-rss fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="col-12 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Search Jobs</label>
+                            <input type="text" name="search" class="form-control" 
+                                   placeholder="Search by title, company, or description" 
+                                   value="{{ search_query }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Filter by Source</label>
+                            <select name="source" class="form-select">
+                                <option value="all" {% if current_source == 'all' %}selected{% endif %}>All Sources</option>
+                                {% for source in available_sources %}
+                                    <option value="{{ source|lower }}" {% if current_source == source|lower %}selected{% endif %}>
+                                        {{ source }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="submit" class="btn btn-primary d-block">
+                                <i class="fas fa-filter me-1"></i>Filter
+                            </button>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">&nbsp;</label>
+                            <a href="{% url 'ml_models:real_time_jobs' %}" class="btn btn-outline-secondary d-block">
+                                <i class="fas fa-times me-1"></i>Clear Filters
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Jobs List -->
+        <div class="col-12">
+            {% if jobs %}
+                <div class="row">
+                    {% for job in jobs %}
+                        <div class="col-lg-6 col-xl-4 mb-3">
+                            <div class="card h-100 {% if job.is_fraud %}border-danger{% else %}border-success{% endif %}">
+                                <!-- Job Header -->
+                                <div class="card-header {% if job.is_fraud %}bg-danger text-white{% else %}bg-success text-white{% endif %}">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">{{ job.title|truncatechars:50 }}</h6>
+                                            <small class="opacity-75">{{ job.company_name }}</small>
+                                        </div>
+                                        <div class="text-end">
+                                            {% if job.is_fraud %}
+                                                <i class="fas fa-exclamation-triangle" title="Fraudulent"></i>
+                                            {% else %}
+                                                <i class="fas fa-check-circle" title="Legitimate"></i>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Job Body -->
+                                <div class="card-body">
+                                    <!-- Fraud Analysis -->
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="badge {% if job.is_fraud %}bg-danger{% else %}bg-success{% endif %}">
+                                                {{ job.fraud_prediction }}
+                                            </span>
+                                            <span class="text-muted small">{{ job.fraud_confidence|floatformat:1 }}% confidence</span>
+                                        </div>
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar {% if job.is_fraud %}bg-danger{% else %}bg-success{% endif %}" 
+                                                 style="width: {{ job.fraud_confidence }}%"></div>
+                                        </div>
+                                        <small class="text-muted">Risk Level: 
+                                            <span class="{% if job.risk_level == 'High' %}text-danger{% elif job.risk_level == 'Medium' %}text-warning{% else %}text-success{% endif %}">
+                                                {{ job.risk_level }}
+                                            </span>
+                                        </small>
+                                    </div>
+
+                                    <!-- Job Details -->
+                                    <div class="mb-3">
+                                        <p class="card-text small">{{ job.description|truncatechars:120 }}</p>
+                                        
+                                        <div class="row text-sm">
+                                            <div class="col-6">
+                                                <strong>Location:</strong><br>
+                                                <small class="text-muted">{{ job.location|default:"Not specified" }}</small>
+                                            </div>
+                                            <div class="col-6">
+                                                <strong>Type:</strong><br>
+                                                <small class="text-muted">{{ job.employment_type|default:"Full-time" }}</small>
+                                            </div>
+                                        </div>
+
+                                        {% if job.salary_min or job.salary_max %}
+                                        <div class="mt-2">
+                                            <strong>Salary:</strong>
+                                            <small class="text-muted">
+                                                {% if job.salary_min %}${{ job.salary_min|floatformat:0 }}{% endif %}
+                                                {% if job.salary_min and job.salary_max %} - {% endif %}
+                                                {% if job.salary_max %}${{ job.salary_max|floatformat:0 }}{% endif %}
+                                            </small>
+                                        </div>
+                                        {% endif %}
+
+                                        {% if job.remote_work %}
+                                        <div class="mt-1">
+                                            <span class="badge bg-info">Remote Work Available</span>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Job Footer -->
+                                <div class="card-footer bg-light">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            <i class="fas fa-rss me-1"></i>{{ job.source }}
+                                        </small>
+                                        {% if job.url %}
+                                        <a href="{{ job.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-external-link-alt me-1"></i>View Original
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                    <small class="text-muted">Posted: {{ job.posted_date|date:"M d, Y" }}</small>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if jobs.has_other_pages %}
+                <nav aria-label="Job pagination" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if jobs.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ jobs.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_source != 'all' %}&source={{ current_source }}{% endif %}">
+                                    Previous
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in jobs.paginator.page_range %}
+                            {% if jobs.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% elif num > jobs.number|add:'-3' and num < jobs.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_source != 'all' %}&source={{ current_source }}{% endif %}">
+                                        {{ num }}
+                                    </a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if jobs.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ jobs.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_source != 'all' %}&source={{ current_source }}{% endif %}">
+                                    Next
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+
+            {% else %}
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <h4>No Jobs Found</h4>
+                        <p class="text-muted">Try adjusting your search filters or refresh the page to load new jobs.</p>
+                        <button onclick="location.reload()" class="btn btn-primary">
+                            <i class="fas fa-sync-alt me-1"></i>Refresh Jobs
+                        </button>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    transition: transform 0.2s;
+}
+.card:hover {
+    transform: translateY(-2px);
+}
+.progress {
+    border-radius: 10px;
+}
+.progress-bar {
+    border-radius: 10px;
+}
+</style>
+
+<script>
+// Auto-refresh every 5 minutes
+setTimeout(function() {
+    location.reload();
+}, 300000);
+
+// Add loading state to refresh button
+document.addEventListener('DOMContentLoaded', function() {
+    const refreshBtns = document.querySelectorAll('button[onclick="location.reload()"]');
+    refreshBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Refreshing...';
+            this.disabled = true;
+        });
+    });
+});
+</script>
+{% endblock %}

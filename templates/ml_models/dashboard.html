@@ -1,0 +1,189 @@
+<!-- templates/ml_models/dashboard.html -->
+{% extends 'base.html' %}
+
+{% block title %}ML Models Dashboard - JobGuard Pro{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">ML Models Dashboard</h1>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Job Postings</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_job_postings }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-briefcase fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Total Predictions</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_predictions }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-chart-area fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                                Fraudulent Detected</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_fraudulent }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Active Models</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ trained_models }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-robot fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Predictions and Actions -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Recent Predictions</h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_predictions %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Job Title</th>
+                                        <th>Company</th>
+                                        <th>Prediction</th>
+                                        <th>Confidence</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for prediction in recent_predictions %}
+                                    <tr>
+                                        <td>{{ prediction.job_posting.title|truncatechars:30 }}</td>
+                                        <td>{{ prediction.job_posting.company_name|truncatechars:20 }}</td>
+                                        <td>
+                                            <span class="badge {% if prediction.prediction == 'fraudulent' %}badge-danger{% elif prediction.prediction == 'suspicious' %}badge-warning{% else %}badge-success{% endif %}">
+                                                {{ prediction.prediction|title }}
+                                            </span>
+                                        </td>
+                                        <td>{{ prediction.confidence_score|floatformat:2 }}</td>
+                                        <td>{{ prediction.created_at|date:"M d, Y H:i" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No predictions available yet.</p>
+                    {% endif %}
+                    <div class="text-right">
+                        <a href="{% url 'ml_models:job_posting_list' %}" class="btn btn-primary btn-sm">View All Jobs</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'ml_models:job_posting_list' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-list"></i> View Job Postings
+                        </a>
+                        <a href="{% url 'ml_models:dataset_upload' %}" class="btn btn-outline-success">
+                            <i class="fas fa-upload"></i> Upload Dataset
+                        </a>
+                        <a href="{% url 'ml_models:model_performance' %}" class="btn btn-outline-info">
+                            <i class="fas fa-chart-line"></i> Model Performance
+                        </a>
+                        <button class="btn btn-outline-secondary" onclick="startBatchAnalysis()">
+                            <i class="fas fa-play"></i> Start Batch Analysis
+                        </button>
+                        <a href="#" class="btn btn-outline-warning">
+                            <i class="fas fa-chart-bar"></i> View Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Reports -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Recent Reports</h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_reports %}
+                        {% for report in recent_reports %}
+                        <div class="mb-3 pb-2 border-bottom">
+                            <h6 class="mb-1">{{ report.job_posting.title|truncatechars:25 }}</h6>
+                            <small class="text-muted">{{ report.created_at|timesince }} ago</small>
+                            <p class="mb-0 small">{{ report.analysis_type|capfirst }} Analysis</p>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted small">No recent reports.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function startBatchAnalysis() {
+    if (confirm('Start batch analysis for all unanalyzed job postings?')) {
+        // Add batch analysis logic here
+        window.location.href = "{% url 'ml_models:job_posting_list' %}";
+    }
+}
+</script>
+{% endblock %}

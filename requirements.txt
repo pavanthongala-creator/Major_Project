@@ -1,0 +1,57 @@
+# JobGuard Pro - Fake Job Posting Detection System
+# Core Framework
+Django==5.2.5
+djangorestframework==3.14.0
+django-cors-headers==4.3.1
+
+# Database and ORM
+django-extensions==3.2.3
+
+# Authentication and Security
+django-allauth==0.57.0
+djangorestframework-simplejwt==5.3.0
+python-decouple==3.8
+
+# Machine Learning and Data Science
+scikit-learn==1.3.0
+pandas==2.1.1
+numpy==1.24.3
+scipy==1.11.3
+
+# Natural Language Processing
+nltk==3.8.1
+textblob==0.17.1
+spacy==3.7.2
+
+# Data Visualization
+matplotlib==3.7.2
+seaborn==0.12.2
+plotly==5.17.0
+
+# Web Development
+whitenoise==6.5.0
+gunicorn==21.2.0
+
+# API and Documentation
+drf-yasg==1.21.7
+requests==2.31.0
+
+# Utilities
+python-dateutil==2.8.2
+pytz==2023.3
+pillow==10.0.1
+
+# Report Generation
+reportlab==4.0.4
+weasyprint==60.2
+
+# Testing
+pytest==7.4.2
+pytest-django==4.5.2
+
+# Development Tools
+black==23.9.1
+flake8==6.1.0
+
+# Email Backend
+django-environ==0.11.2

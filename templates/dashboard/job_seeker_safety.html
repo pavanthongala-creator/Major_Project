@@ -1,0 +1,409 @@
+<!-- templates/dashboard/job_seeker_safety.html -->
+{% extends 'base.html' %}
+
+{% block title %}Safety Center - JobGuard Pro{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-1">
+                        <i class="fas fa-shield-alt"></i> Safety Center
+                    </h1>
+                    <p class="text-muted">Learn how to protect yourself from job fraud</p>
+                </div>
+                <div>
+                    <a href="{% url 'dashboard:job_seeker_dashboard' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-lg-4 mb-3">
+            <div class="card bg-danger text-white shadow">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="h4 mb-0 font-weight-bold">{{ fraud_stats.total_fraud }}</div>
+                            <div class="text-white-50">Fraudulent Jobs Blocked</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-ban fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 mb-3">
+            <div class="card bg-warning text-white shadow">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="h4 mb-0 font-weight-bold">{{ fraud_stats.recent_fraud }}</div>
+                            <div class="text-white-50">New Fraud This Week</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exclamation-triangle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 mb-3">
+            <div class="card bg-success text-white shadow">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="h4 mb-0 font-weight-bold">{{ fraud_stats.protection_rate }}%</div>
+                            <div class="text-white-50">Protection Rate</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-shield-check fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Safety Tips -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-lightbulb"></i> Job Fraud Prevention Tips
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="accordion" id="safetyTipsAccordion">
+                        <!-- Red Flags -->
+                        <div class="card">
+                            <div class="card-header" id="redFlagsHeading">
+                                <h2 class="mb-0">
+                                    <button class="btn btn-link btn-block text-left text-danger" type="button" 
+                                            data-toggle="collapse" data-target="#redFlags">
+                                        <i class="fas fa-flag"></i> Major Red Flags to Watch For
+                                    </button>
+                                </h2>
+                            </div>
+                            <div id="redFlags" class="collapse show" data-parent="#safetyTipsAccordion">
+                                <div class="card-body">
+                                    <ul class="list-unstyled">
+                                        <li class="mb-2">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            <strong>Upfront Payment Requests:</strong> Legitimate employers never ask for money for training, equipment, or background checks.
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            <strong>Too Good to Be True Salaries:</strong> Extremely high pay for minimal work or qualifications.
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            <strong>Vague Job Descriptions:</strong> No clear explanation of duties, requirements, or company details.
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            <strong>Immediate Hiring:</strong> No interview process or instant job offers.
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            <strong>Personal Information Requests:</strong> Asking for SSN, bank details, or ID copies before hiring.
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Verification Steps -->
+                        <div class="card">
+                            <div class="card-header" id="verificationHeading">
+                                <h2 class="mb-0">
+                                    <button class="btn btn-link btn-block text-left text-success collapsed" type="button" 
+                                            data-toggle="collapse" data-target="#verification">
+                                        <i class="fas fa-check-circle"></i> How to Verify Job Legitimacy
+                                    </button>
+                                </h2>
+                            </div>
+                            <div id="verification" class="collapse" data-parent="#safetyTipsAccordion">
+                                <div class="card-body">
+                                    <ol>
+                                        <li class="mb-2">
+                                            <strong>Research the Company:</strong> Check their official website, social media, and business registration.
+                                        </li>
+                                        <li class="mb-2">
+                                            <strong>Verify Contact Information:</strong> Ensure phone numbers and addresses are legitimate.
+                                        </li>
+                                        <li class="mb-2">
+                                            <strong>Look for Online Reviews:</strong> Check Glassdoor, Google Reviews, and Better Business Bureau.
+                                        </li>
+                                        <li class="mb-2">
+                                            <strong>Cross-Reference Job Postings:</strong> Legitimate jobs often appear on multiple platforms.
+                                        </li>
+                                        <li class="mb-2">
+                                            <strong>Use Our Verification Tool:</strong> Let JobGuard Pro analyze the posting for fraud indicators.
+                                        </li>
+                                    </ol>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Communication Safety -->
+                        <div class="card">
+                            <div class="card-header" id="communicationHeading">
+                                <h2 class="mb-0">
+                                    <button class="btn btn-link btn-block text-left text-info collapsed" type="button" 
+                                            data-toggle="collapse" data-target="#communication">
+                                        <i class="fas fa-comments"></i> Safe Communication Practices
+                                    </button>
+                                </h2>
+                            </div>
+                            <div id="communication" class="collapse" data-parent="#safetyTipsAccordion">
+                                <div class="card-body">
+                                    <ul class="list-unstyled">
+                                        <li class="mb-2">
+                                            <i class="fas fa-check text-success"></i>
+                                            Use professional email addresses and platforms
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-check text-success"></i>
+                                            Keep initial communications through job boards
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-check text-success"></i>
+                                            Be wary of instant messaging or personal phone calls
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-check text-success"></i>
+                                            Document all interactions for your records
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- What to Do -->
+                        <div class="card">
+                            <div class="card-header" id="actionHeading">
+                                <h2 class="mb-0">
+                                    <button class="btn btn-link btn-block text-left text-warning collapsed" type="button" 
+                                            data-toggle="collapse" data-target="#action">
+                                        <i class="fas fa-exclamation-triangle"></i> If You Suspect Fraud
+                                    </button>
+                                </h2>
+                            </div>
+                            <div id="action" class="collapse" data-parent="#safetyTipsAccordion">
+                                <div class="card-body">
+                                    <div class="alert alert-warning">
+                                        <h6><i class="fas fa-exclamation-triangle"></i> Immediate Actions:</h6>
+                                        <ol>
+                                            <li>Stop all communication immediately</li>
+                                            <li>Do not provide any personal or financial information</li>
+                                            <li>Report the job posting to the platform</li>
+                                            <li>Report to local authorities if money was involved</li>
+                                            <li>Use our fraud reporting feature</li>
+                                        </ol>
+                                    </div>
+                                    <button class="btn btn-danger" onclick="reportFraud()">
+                                        <i class="fas fa-flag"></i> Report Fraud
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Alerts & Resources -->
+        <div class="col-lg-4">
+            <!-- Recent Fraud Alerts -->
+            {% if recent_fraud_alerts %}
+            <div class="card shadow mb-4">
+                <div class="card-header bg-danger text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-bell"></i> Recent Fraud Alerts
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% for alert in recent_fraud_alerts %}
+                    <div class="border-left-danger border p-2 mb-2">
+                        <div class="small">
+                            <strong class="text-danger">{{ alert.job_posting.title|truncatechars:25 }}</strong><br>
+                            <span class="text-muted">{{ alert.job_posting.company_name|truncatechars:20 }}</span><br>
+                            <span class="text-muted">{{ alert.created_at|timesince }} ago</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Quick Actions -->
+            <div class="card shadow mb-4">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-tools"></i> Safety Tools
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" onclick="showVerifyModal()">
+                            <i class="fas fa-search"></i> Verify Job Posting
+                        </button>
+                        <button class="btn btn-warning" onclick="reportFraud()">
+                            <i class="fas fa-flag"></i> Report Suspicious Job
+                        </button>
+                        <a href="{% url 'ml_models:job_posting_list' %}?prediction=legitimate" class="btn btn-success">
+                            <i class="fas fa-shield-check"></i> Browse Safe Jobs
+                        </a>
+                        <a href="{% url 'dashboard:job_seeker_search' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-search"></i> Advanced Search
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Educational Resources -->
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-info">
+                        <i class="fas fa-graduation-cap"></i> Educational Resources
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <a href="#" class="list-group-item list-group-item-action" onclick="showResource('ftc')">
+                            <i class="fas fa-external-link-alt"></i> FTC Job Scam Guide
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action" onclick="showResource('bbb')">
+                            <i class="fas fa-external-link-alt"></i> BBB Scam Tracker
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action" onclick="showResource('ic3')">
+                            <i class="fas fa-external-link-alt"></i> FBI IC3 Reporting
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action" onclick="showResource('local')">
+                            <i class="fas fa-phone"></i> Local Authorities
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Fraud Report Modal -->
+<div class="modal fade" id="fraudReportModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-flag"></i> Report Fraudulent Job
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="fraudReportForm">
+                    <div class="form-group">
+                        <label for="fraudJobUrl">Job Posting URL:</label>
+                        <input type="url" class="form-control" id="fraudJobUrl" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fraudJobTitle">Job Title:</label>
+                        <input type="text" class="form-control" id="fraudJobTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fraudCompany">Company Name:</label>
+                        <input type="text" class="form-control" id="fraudCompany" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fraudReason">Reason for Report:</label>
+                        <select class="form-control" id="fraudReason" required>
+                            <option value="">Select a reason...</option>
+                            <option value="payment_request">Requested upfront payment</option>
+                            <option value="personal_info">Asked for personal information</option>
+                            <option value="too_good">Salary too good to be true</option>
+                            <option value="vague_description">Vague job description</option>
+                            <option value="immediate_hire">Immediate hiring without interview</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fraudDescription">Additional Details:</label>
+                        <textarea class="form-control" id="fraudDescription" rows="3" 
+                                  placeholder="Describe the suspicious activity..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="submitFraudReport()">
+                    <i class="fas fa-flag"></i> Submit Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function reportFraud() {
+    $('#fraudReportModal').modal('show');
+}
+
+function submitFraudReport() {
+    // Validate form
+    const form = document.getElementById('fraudReportForm');
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+    
+    // Show success message (replace with actual API call)
+    alert('Thank you for your report. We will investigate this job posting and take appropriate action.');
+    $('#fraudReportModal').modal('hide');
+    
+    // Reset form
+    form.reset();
+}
+
+function showResource(type) {
+    let url = '';
+    switch(type) {
+        case 'ftc':
+            url = 'https://consumer.ftc.gov/articles/how-spot-avoid-and-report-fake-job-scams';
+            break;
+        case 'bbb':
+            url = 'https://www.bbb.org/scamtracker';
+            break;
+        case 'ic3':
+            url = 'https://www.ic3.gov/Home/ComplaintChoice';
+            break;
+        case 'local':
+            alert('Contact your local police department or consumer protection agency to report job fraud.');
+            return;
+    }
+    
+    if (url) {
+        window.open(url, '_blank');
+    }
+}
+
+function showVerifyModal() {
+    // This would show the job verification modal from the main dashboard
+    alert('Job verification tool would open here. This feature analyzes job postings for fraud indicators.');
+}
+</script>
+{% endblock %}

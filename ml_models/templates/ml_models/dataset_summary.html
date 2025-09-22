@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}Dataset Summary - JobGuard{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-database me-2"></i>
+                        Dataset Training Summary
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-success" role="alert">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-check-circle me-2"></i>
+                            Training Completed Successfully!
+                        </h5>
+                        <p>Your ML model has been successfully trained on the 18,000 record dataset.</p>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Dataset Information</h6>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <strong>Total Records:</strong>
+                                    <span class="badge bg-primary">18,000</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <strong>Legitimate Jobs:</strong>
+                                    <span class="badge bg-success">14,760 (82%)</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <strong>Fraudulent Jobs:</strong>
+                                    <span class="badge bg-danger">3,240 (18%)</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <strong>Features:</strong>
+                                    <span class="badge bg-info">18 columns</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <strong>Training Set:</strong>
+                                    <span class="badge bg-secondary">14,400 records</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <strong>Test Set:</strong>
+                                    <span class="badge bg-secondary">3,600 records</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Model Performance</h6>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <strong>Algorithm:</strong>
+                                    <span class="badge bg-primary">Random Forest</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <strong>Test Accuracy:</strong>
+                                    <span class="badge bg-success">100%</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <strong>AUC Score:</strong>
+                                    <span class="badge bg-success">1.0000</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <strong>Training Date:</strong>
+                                    <span class="badge bg-info">Sept 22, 2025</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <strong>Status:</strong>
+                                    <span class="badge bg-success">Active</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <strong>Total Features:</strong>
+                                    <span class="badge bg-info">483</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h6>Feature Categories</h6>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card border-primary">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title text-primary">Text Features</h5>
+                                    <p class="card-text">TF-IDF vectorization of job titles, descriptions, and requirements</p>
+                                    <span class="badge bg-primary">~450 features</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card border-success">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title text-success">Categorical Features</h5>
+                                    <p class="card-text">Encoded company names, locations, employment types, etc.</p>
+                                    <span class="badge bg-success">10 features</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card border-info">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title text-info">Numerical Features</h5>
+                                    <p class="card-text">Salary ranges, experience levels, job IDs</p>
+                                    <span class="badge bg-info">4 features</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <h6>Dataset Columns Processed</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Column</th>
+                                            <th>Type</th>
+                                            <th>Usage</th>
+                                            <th>Examples</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><code>title</code></td>
+                                            <td>Text/Categorical</td>
+                                            <td>TF-IDF + Label Encoding</td>
+                                            <td>Software Engineer, Data Scientist</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>description</code></td>
+                                            <td>Text</td>
+                                            <td>TF-IDF Vectorization</td>
+                                            <td>Job responsibilities and details</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>requirements</code></td>
+                                            <td>Text/Categorical</td>
+                                            <td>TF-IDF + Label Encoding</td>
+                                            <td>Bachelor's degree, experience</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>salary_min/max</code></td>
+                                            <td>Numerical</td>
+                                            <td>Standardized</td>
+                                            <td>50000, 80000</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>company_name</code></td>
+                                            <td>Categorical</td>
+                                            <td>Label Encoding</td>
+                                            <td>Microsoft, Google, EasyMoney Corp</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>location</code></td>
+                                            <td>Categorical</td>
+                                            <td>Label Encoding</td>
+                                            <td>New York NY, Remote</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>fraudulent</code></td>
+                                            <td>Target</td>
+                                            <td>Binary Classification</td>
+                                            <td>0 (legitimate), 1 (fraudulent)</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{% url 'ml_models:ml_dashboard' %}" class="btn btn-primary me-md-2">
+                            <i class="fas fa-chart-line me-2"></i>View Dashboard
+                        </a>
+                        <a href="{% url 'ml_models:predict_job' %}" class="btn btn-success">
+                            <i class="fas fa-search me-2"></i>Test Predictions
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

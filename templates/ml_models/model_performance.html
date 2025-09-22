@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+
+{% block title %}Model Performance - JobGuard Pro{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-1">
+                        <i class="fas fa-chart-line"></i> Model Performance
+                    </h1>
+                    <p class="text-muted">Monitor and analyze ML model performance metrics</p>
+                </div>
+                <div>
+                    <a href="{% url 'ml_models:dataset_upload' %}" class="btn btn-outline-primary me-2">
+                        <i class="fas fa-upload"></i> Upload Dataset
+                    </a>
+                    <a href="{% url 'ml_models:dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Performance Summary -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="text-primary mb-2">
+                        <i class="fas fa-robot fa-2x"></i>
+                    </div>
+                    <h4 class="text-primary">{{ models.count }}</h4>
+                    <p class="text-muted mb-0">Active Models</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="text-success mb-2">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                    <h4 class="text-success">{{ total_predictions|floatformat:0 }}</h4>
+                    <p class="text-muted mb-0">Total Predictions</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="text-info mb-2">
+                        <i class="fas fa-percentage fa-2x"></i>
+                    </div>
+                    <h4 class="text-info">
+                        {% if models %}
+                            {{ models.0.accuracy|floatformat:1 }}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </h4>
+                    <p class="text-muted mb-0">Best Accuracy</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="text-warning mb-2">
+                        <i class="fas fa-clock fa-2x"></i>
+                    </div>
+                    <h4 class="text-warning">
+                        {% if models %}
+                            {{ models.0.training_date|date:"M j" }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </h4>
+                    <p class="text-muted mb-0">Last Training</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Comparison Table -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-table"></i> Model Performance Comparison
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if models %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Model Name</th>
+                                        <th>Algorithm</th>
+                                        <th>Accuracy</th>
+                                        <th>Precision</th>
+                                        <th>Recall</th>
+                                        <th>F1 Score</th>
+                                        <th>Training Date</th>
+                                        <th>Version</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for model in models %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ model.name }}</strong>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-info">{{ model.algorithm|title }}</span>
+                                        </td>
+                                        <td>
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar bg-success" role="progressbar" 
+                                                     style="width: {{ model.accuracy }}%">
+                                                    {{ model.accuracy|floatformat:1 }}%
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>{{ model.precision|floatformat:3 }}</td>
+                                        <td>{{ model.recall|floatformat:3 }}</td>
+                                        <td>{{ model.f1_score|floatformat:3 }}</td>
+                                        <td>{{ model.training_date|date:"M j, Y H:i" }}</td>
+                                        <td>
+                                            <small class="text-muted">{{ model.version }}</small>
+                                        </td>
+                                        <td>
+                                            {% if model.is_active %}
+                                                <span class="badge badge-success">Active</span>
+                                            {% else %}
+                                                <span class="badge badge-secondary">Inactive</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-robot fa-3x text-muted mb-3"></i>
+                            <h5>No Models Available</h5>
+                            <p class="text-muted">No trained models found. Upload a dataset to train your first model.</p>
+                            <a href="{% url 'ml_models:dataset_upload' %}" class="btn btn-primary">
+                                <i class="fas fa-upload"></i> Upload Dataset
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Predictions -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-eye"></i> Recent Predictions (Last 100)
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_predictions %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Job Title</th>
+                                        <th>Company</th>
+                                        <th>Prediction</th>
+                                        <th>Confidence</th>
+                                        <th>Model Used</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for prediction in recent_predictions %}
+                                    <tr>
+                                        <td>
+                                            <a href="{% url 'ml_models:job_posting_detail' prediction.job_posting.id %}">
+                                                {{ prediction.job_posting.title|truncatechars:40 }}
+                                            </a>
+                                        </td>
+                                        <td>{{ prediction.job_posting.company_name|truncatechars:25 }}</td>
+                                        <td>
+                                            {% if prediction.prediction == 'legitimate' %}
+                                                <span class="badge badge-success">✓ Safe</span>
+                                            {% elif prediction.prediction == 'suspicious' %}
+                                                <span class="badge badge-warning">⚠ Suspicious</span>
+                                            {% else %}
+                                                <span class="badge badge-danger">✗ Fraud</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="progress" style="height: 16px; width: 80px;">
+                                                <div class="progress-bar 
+                                                    {% if prediction.confidence >= 0.8 %}bg-success
+                                                    {% elif prediction.confidence >= 0.6 %}bg-warning
+                                                    {% else %}bg-danger{% endif %}" 
+                                                     role="progressbar" 
+                                                     style="width: {{ prediction.confidence|floatformat:2|mul:100 }}%">
+                                                    {{ prediction.confidence|floatformat:2 }}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                {{ prediction.ml_model.algorithm|default:"N/A" }}
+                                            </small>
+                                        </td>
+                                        <td>
+                                            <small>{{ prediction.created_at|timesince }} ago</small>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                            <h5>No Predictions Available</h5>
+                            <p class="text-muted">No predictions have been made yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-refresh page every 30 seconds to show latest predictions
+setTimeout(() => {
+    location.reload();
+}, 30000);
+</script>
+{% endblock %}

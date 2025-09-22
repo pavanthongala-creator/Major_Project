@@ -1,0 +1,345 @@
+<!-- templates/ml_models/job_posting_detail.html -->
+{% extends 'base.html' %}
+
+{% block title %}{{ job_posting.title }} -                        <span class="badge {% if prediction.prediction == 'fraudulent' %}badge-danger{% elif prediction.prediction == 'suspicious' %}badge-warning{% else %}badge-success{% endif %} p-3 fs-6">
+                            {{ prediction.prediction|title }}
+                        </span>rd Pro{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Fraud Warning Alert Banner -->
+    {% if prediction and prediction.is_fraudulent %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+                    <div>
+                        <h4 class="alert-heading mb-1">🚨 FRAUD ALERT - DO NOT APPLY!</h4>
+                        <p class="mb-2">Our AI system has detected this job posting as <strong>FRAUDULENT</strong> with {{ prediction.confidence_score|floatformat:0 }}% confidence.</p>
+                        <hr>
+                        <p class="mb-0"><small><i class="fas fa-shield-alt"></i> <strong>Stay Safe:</strong> This posting contains indicators commonly associated with job scams. Do not provide personal information or payment.</small></p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+    </div>
+    {% elif prediction and prediction.prediction == 'suspicious' %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-exclamation-circle fa-2x me-3"></i>
+                    <div>
+                        <h4 class="alert-heading mb-1">⚠️ SUSPICIOUS POSTING - PROCEED WITH CAUTION</h4>
+                        <p class="mb-2">This job posting shows some concerning characteristics. Please verify carefully before applying.</p>
+                        <hr>
+                        <p class="mb-0"><small><i class="fas fa-lightbulb"></i> <strong>Tip:</strong> Research the company, verify contact information, and never pay for job opportunities.</small></p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+    </div>
+    {% elif prediction and not prediction.is_fraudulent %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-check-circle fa-2x me-3"></i>
+                    <div>
+                        <h4 class="alert-heading mb-1">✅ VERIFIED LEGITIMATE POSTING</h4>
+                        <p class="mb-0">Our AI analysis indicates this is a legitimate job opportunity. However, always use your best judgment when applying.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">Job Posting Analysis</h1>
+                <div>
+                    {% if not prediction %}
+                    <form method="post" action="{% url 'ml_models:analyze_job_posting' job_posting.id %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-search"></i> Analyze Job
+                        </button>
+                    </form>
+                    {% endif %}
+                    <a href="{% url 'ml_models:job_posting_list' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Job Details -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Job Details</h6>
+                </div>
+                <div class="card-body">
+                    <h4 class="mb-3">{{ job_posting.title }}</h4>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Company:</strong> {{ job_posting.company_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Location:</strong> {{ job_posting.location|default:"Not specified" }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Employment Type:</strong> {{ job_posting.employment_type|default:"Not specified" }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Experience Level:</strong> {{ job_posting.experience_level|default:"Not specified" }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Salary Range:</strong>
+                            {% if job_posting.salary_min and job_posting.salary_max %}
+                                ${{ job_posting.salary_min|floatformat:0 }} - ${{ job_posting.salary_max|floatformat:0 }}
+                            {% elif job_posting.salary_min %}
+                                ${{ job_posting.salary_min|floatformat:0 }}+
+                            {% else %}
+                                Not specified
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Posted Date:</strong> {{ job_posting.posted_date|date:"F d, Y"|default:"Not specified" }}
+                        </div>
+                    </div>
+
+                    {% if job_posting.company_website %}
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <strong>Company Website:</strong> 
+                            <a href="{{ job_posting.company_website }}" target="_blank" class="text-decoration-none">
+                                {{ job_posting.company_website }}
+                                <i class="fas fa-external-link-alt fa-sm"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <strong>Job Description:</strong>
+                        <div class="mt-2 p-3 bg-light rounded">
+                            {{ job_posting.description|linebreaks }}
+                        </div>
+                    </div>
+
+                    {% if job_posting.requirements %}
+                    <div class="mb-3">
+                        <strong>Requirements:</strong>
+                        <div class="mt-2 p-3 bg-light rounded">
+                            {{ job_posting.requirements|linebreaks }}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="row">
+                        {% if job_posting.contact_email %}
+                        <div class="col-md-6">
+                            <strong>Contact Email:</strong> {{ job_posting.contact_email }}
+                        </div>
+                        {% endif %}
+                        {% if job_posting.contact_phone %}
+                        <div class="col-md-6">
+                            <strong>Contact Phone:</strong> {{ job_posting.contact_phone }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis Results -->
+        <div class="col-lg-4">
+            {% if prediction %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Fraud Analysis Result</h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <span class="badge {% if prediction.is_fraudulent %}badge-danger{% else %}badge-success{% endif %} p-3 fs-6">
+                            {% if prediction.is_fraudulent %}
+                                <i class="fas fa-exclamation-triangle"></i> FRAUDULENT
+                            {% else %}
+                                <i class="fas fa-check-circle"></i> LEGITIMATE
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Fraud Probability:</strong>
+                        <div class="progress mt-2">
+                            <div class="progress-bar {% if prediction.confidence_score > 0.6 %}bg-danger{% elif prediction.confidence_score > 0.3 %}bg-warning{% else %}bg-success{% endif %}" 
+                                 role="progressbar" 
+                                 style="width: {% widthratio prediction.confidence_score 1 100 %}%">
+                                {% widthratio prediction.confidence_score 1 100 %}%
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Confidence Score:</strong> {{ prediction.confidence_score|floatformat:2 }}
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Model Used:</strong> {{ prediction.model_name|title }}
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Analysis Date:</strong> {{ prediction.created_at|date:"M d, Y H:i" }}
+                    </div>
+
+                    {% if prediction.prediction_metadata %}
+                    <div class="mb-3">
+                        <strong>Key Indicators:</strong>
+                        <ul class="list-unstyled mt-2">
+                            {% for key, value in prediction.prediction_metadata.items %}
+                                {% if key != 'analysis_timestamp' %}
+                                <li><small><strong>{{ key|title }}:</strong> {{ value }}</small></li>
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-warning">Analysis Pending</h6>
+                </div>
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fa-3x text-muted mb-3"></i>
+                    <h5>Not Analyzed Yet</h5>
+                    <p class="text-muted">Click "Analyze Job" to run fraud detection analysis on this job posting.</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Quick Stats -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Quick Analysis</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border-right">
+                                <h6 class="text-primary">{{ job_posting.description|wordcount }}</h6>
+                                <small class="text-muted">Words in Description</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <h6 class="text-info">{{ job_posting.title|wordcount }}</h6>
+                            <small class="text-muted">Words in Title</small>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border-right">
+                                <h6 class="text-success">
+                                    {% if job_posting.contact_email %}
+                                        <i class="fas fa-check"></i>
+                                    {% else %}
+                                        <i class="fas fa-times"></i>
+                                    {% endif %}
+                                </h6>
+                                <small class="text-muted">Email Provided</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <h6 class="text-success">
+                                {% if job_posting.company_website %}
+                                    <i class="fas fa-check"></i>
+                                {% else %}
+                                    <i class="fas fa-times"></i>
+                                {% endif %}
+                            </h6>
+                            <small class="text-muted">Website Provided</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analysis Reports -->
+    {% if reports %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Analysis Reports</h6>
+                </div>
+                <div class="card-body">
+                    {% for report in reports %}
+                    <div class="border-left-primary shadow-sm p-3 mb-3">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h6 class="text-primary mb-1">{{ report.analysis_type|title }} Analysis</h6>
+                                <p class="mb-1">{{ report.findings|truncatechars:100 }}</p>
+                                <small class="text-muted">
+                                    By {{ report.analyst.get_full_name|default:report.analyst.username }} 
+                                    on {{ report.created_at|date:"M d, Y H:i" }}
+                                </small>
+                            </div>
+                            <div class="col-md-4 text-right">
+                                <button class="btn btn-outline-primary btn-sm" onclick="toggleReport({{ report.id }})">
+                                    <i class="fas fa-eye"></i> View Details
+                                </button>
+                            </div>
+                        </div>
+                        <div id="report-{{ report.id }}" class="mt-3" style="display: none;">
+                            <hr>
+                            <strong>Findings:</strong>
+                            <p>{{ report.findings|linebreaks }}</p>
+                            {% if report.recommendations %}
+                            <strong>Recommendations:</strong>
+                            <ul>
+                                {% for recommendation in report.recommendations %}
+                                <li>{{ recommendation }}</li>
+                                {% endfor %}
+                            </ul>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function toggleReport(reportId) {
+    const reportDiv = document.getElementById('report-' + reportId);
+    if (reportDiv.style.display === 'none') {
+        reportDiv.style.display = 'block';
+    } else {
+        reportDiv.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

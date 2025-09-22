@@ -1,0 +1,259 @@
+<!-- templates/dashboard/job_seeker_search.html -->
+{% extends 'base.html' %}
+
+{% block title %}Job Search - JobGuard Pro{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-1">
+                        <i class="fas fa-search"></i> Job Search
+                    </h1>
+                    <p class="text-muted">Find safe, verified job opportunities</p>
+                </div>
+                <div>
+                    <a href="{% url 'dashboard:job_seeker_dashboard' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Filters -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-filter"></i> Search Filters
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="GET" class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="search">Keywords:</label>
+                            <input type="text" class="form-control" id="search" name="search" 
+                                   value="{{ request.GET.search }}" placeholder="Job title, skills...">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="location">Location:</label>
+                            <input type="text" class="form-control" id="location" name="location" 
+                                   value="{{ request.GET.location }}" placeholder="City, state, remote...">
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label for="safety_level">Safety Level:</label>
+                            <select class="form-control" id="safety_level" name="safety_level">
+                                <option value="">All Jobs</option>
+                                <option value="legitimate" {% if request.GET.safety_level == 'legitimate' %}selected{% endif %}>
+                                    ✓ Safe Only
+                                </option>
+                                <option value="suspicious" {% if request.GET.safety_level == 'suspicious' %}selected{% endif %}>
+                                    ⚠ Suspicious
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label for="sort_by">Sort By:</label>
+                            <select class="form-control" id="sort_by" name="sort_by">
+                                <option value="-posted_date" {% if request.GET.sort_by == '-posted_date' %}selected{% endif %}>
+                                    Newest First
+                                </option>
+                                <option value="safety_score" {% if request.GET.sort_by == 'safety_score' %}selected{% endif %}>
+                                    Safety Score
+                                </option>
+                                <option value="-salary_min" {% if request.GET.sort_by == '-salary_min' %}selected{% endif %}>
+                                    Highest Salary
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 mb-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Results -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-list"></i> Search Results
+                        {% if jobs %}
+                            <span class="badge badge-secondary ml-2">{{ jobs|length }} jobs found</span>
+                        {% endif %}
+                    </h6>
+                    {% if jobs %}
+                    <div class="text-muted small">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if jobs %}
+                        {% for job in jobs %}
+                        <div class="card mb-3 border-left-{% if job.predictions.first.prediction == 'legitimate' %}success{% elif job.predictions.first.prediction == 'suspicious' %}warning{% elif job.predictions.first.prediction == 'fraudulent' %}danger{% else %}secondary{% endif %}">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h5 class="card-title mb-1">{{ job.title }}</h5>
+                                            {% with prediction=job.predictions.first %}
+                                            {% if prediction %}
+                                                <span class="badge badge-{% if prediction.prediction == 'legitimate' %}success{% elif prediction.prediction == 'suspicious' %}warning{% else %}danger{% endif %} badge-lg">
+                                                    {% if prediction.prediction == 'legitimate' %}
+                                                        <i class="fas fa-check-circle"></i> Verified Safe
+                                                    {% elif prediction.prediction == 'suspicious' %}
+                                                        <i class="fas fa-exclamation-triangle"></i> Exercise Caution
+                                                    {% else %}
+                                                        <i class="fas fa-ban"></i> High Risk
+                                                    {% endif %}
+                                                </span>
+                                            {% else %}
+                                                <span class="badge badge-secondary badge-lg">
+                                                    <i class="fas fa-clock"></i> Unverified
+                                                </span>
+                                            {% endif %}
+                                            {% endwith %}
+                                        </div>
+                                        
+                                        <h6 class="text-primary mb-2">
+                                            <i class="fas fa-building"></i> {{ job.company_name }}
+                                        </h6>
+                                        
+                                        {% if job.location %}
+                                        <p class="text-muted mb-2">
+                                            <i class="fas fa-map-marker-alt"></i> {{ job.location }}
+                                        </p>
+                                        {% endif %}
+                                        
+                                        <p class="card-text">{{ job.description|truncatechars:200 }}</p>
+                                        
+                                        {% if job.requirements %}
+                                        <div class="mb-2">
+                                            <small class="text-muted">
+                                                <strong>Requirements:</strong> {{ job.requirements|truncatechars:150 }}
+                                            </small>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="col-md-4 text-right">
+                                        {% if job.salary_min %}
+                                        <div class="h5 text-success mb-2">
+                                            <i class="fas fa-dollar-sign"></i>
+                                            ${{ job.salary_min|floatformat:0 }}{% if job.salary_max %} - ${{ job.salary_max|floatformat:0 }}{% else %}+{% endif %}
+                                        </div>
+                                        {% endif %}
+                                        
+                                        <div class="text-muted small mb-3">
+                                            Posted {{ job.posted_date|timesince }} ago
+                                        </div>
+                                        
+                                        <div class="d-grid gap-2">
+                                            <a href="{% url 'ml_models:job_posting_detail' job.id %}" 
+                                               class="btn btn-primary">
+                                                <i class="fas fa-eye"></i> View Details
+                                            </a>
+                                            
+                                            {% if job.external_url %}
+                                            <a href="{{ job.external_url }}" target="_blank" 
+                                               class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-external-link-alt"></i> Apply on Site
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <!-- Safety Score -->
+                                        {% with prediction=job.predictions.first %}
+                                        {% if prediction and prediction.confidence_score %}
+                                        <div class="mt-2">
+                                            <small class="text-muted">Safety Score:</small>
+                                            <div class="progress" style="height: 5px;">
+                                                <div class="progress-bar {% if prediction.prediction == 'legitimate' %}bg-success{% elif prediction.prediction == 'suspicious' %}bg-warning{% else %}bg-danger{% endif %}" 
+                                                     style="width: {{ prediction.confidence_score }}%"></div>
+                                            </div>
+                                            <small class="text-muted">{{ prediction.confidence_score|floatformat:0 }}%</small>
+                                        </div>
+                                        {% endif %}
+                                        {% endwith %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        
+                        <!-- Pagination -->
+                        {% if page_obj.has_other_pages %}
+                        <nav aria-label="Job search pagination">
+                            <ul class="pagination justify-content-center">
+                                {% if page_obj.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                            Previous
+                                        </a>
+                                    </li>
+                                {% endif %}
+                                
+                                {% for num in page_obj.paginator.page_range %}
+                                    {% if page_obj.number == num %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ num }}</span>
+                                        </li>
+                                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                                {{ num }}
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if page_obj.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                            Next
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                        
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                            <h5>No Jobs Found</h5>
+                            <p class="text-muted">Try adjusting your search criteria or check back later for new postings.</p>
+                            <a href="{% url 'dashboard:job_seeker_search' %}" class="btn btn-primary">
+                                Clear Filters
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-submit form on filter change
+$(document).ready(function() {
+    $('#safety_level, #sort_by').change(function() {
+        $(this).closest('form').submit();
+    });
+});
+</script>
+{% endblock %}
